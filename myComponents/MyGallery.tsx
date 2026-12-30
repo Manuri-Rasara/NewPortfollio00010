@@ -51,17 +51,17 @@ export default function MyGallery() {
     return (
         <Gallery
             images={IMAGES}
-            className="h-[660px] w-full rounded-lg border border-border bg-[#F1F1F1]"
+            className="h-[660px] w-full bg-[#0A0A0A]"
         >
             <div className="relative z-10 flex h-full flex-col items-center justify-between py-12 text-center">
                 <div className="px-6">
-                    <h1 className="text-balance text-4xl font-medium tracking-tight text-[#2196F3] sm:text-5xl">
+                    {/* <h1 className="text-balance text-4xl font-medium tracking-tight text-[#2196F3] sm:text-5xl">
                         Where ideas,
                         <br />
                         find their form.
-                    </h1>
+                    </h1> */}
                 </div>
-                <p className="max-w-md text-balance px-6 text-sm text-[#000000]">
+                <p className="max-w-md text-balance px-6 text-sm text-[#FFFFFF]">
                     I craft digital experiences through UI/UX design, creative branding,
                     and web development, turning ideas into beautiful, functional,
                     and meaningful creations.

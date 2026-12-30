@@ -25,6 +25,7 @@ import FloatingMenu from "@/myComponents/FloatingMenu";
 import MyGallery from "@/myComponents/MyGallery";
 import { Component } from "@/components/parallax-scroll-feature-section";
 import MyMorph from "@/components/MyMorph";
+import StackTower from "@/components/StackTower";
 
 
 
@@ -85,14 +86,15 @@ export default function DemoOne() {
 
   return (
     <div id="FirstSection" className="overflow-x-clip">
+      <StackTower />
 
       {/* <FlowArtDefaultDemo /> */}
       {/* <FloatingMenu /> */}
       {/* <Work /> */}
       {/* <ProjectGrid /> */}
-      <MyMorph />
+      {/* <MyMorph /> */}
 
-
+      <MyGallery />
 
       <Work />
       <Knowladge />
@@ -116,7 +118,7 @@ export default function DemoOne() {
         <Parallax />
       </section>
       <RadialOrbitalTimelineDemo />
-      <MyGallery />
+
 
       <Connect />
 

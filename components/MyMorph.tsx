@@ -230,147 +230,147 @@ export default function MyMorph() {
     return (
         <div ref={wrapperRef} className="relative w-full h-[350vh]">
             <div ref={containerRef} className="sticky top-0 w-full h-screen bg-[#FAFAFA] overflow-hidden">
-            {/* Container */}
-            <div className="flex h-full w-full flex-col items-center justify-center perspective-1000">
+                {/* Container */}
+                <div className="flex h-full w-full flex-col items-center justify-center perspective-1000">
 
-                {/* Intro Text (Fades out) */}
-                <div className="absolute z-0 flex flex-col items-center justify-center text-center pointer-events-none top-1/2 -translate-y-1/2">
-                    <motion.h1
-                        initial={{ opacity: 0, y: 20, filter: "blur(10px)" }}
-                        animate={introPhase === "circle" && morphValue < 0.5 ? { opacity: 1 - morphValue * 2, y: 0, filter: "blur(0px)" } : { opacity: 0, filter: "blur(10px)" }}
-                        transition={{ duration: 1 }}
-                        className="text-2xl font-medium tracking-tight text-gray-800 md:text-4xl"
+                    {/* Intro Text (Fades out) */}
+                    <div className="absolute z-0 flex flex-col items-center justify-center text-center pointer-events-none top-1/2 -translate-y-1/2">
+                        <motion.h1
+                            initial={{ opacity: 0, y: 20, filter: "blur(10px)" }}
+                            animate={introPhase === "circle" && morphValue < 0.5 ? { opacity: 1 - morphValue * 2, y: 0, filter: "blur(0px)" } : { opacity: 0, filter: "blur(10px)" }}
+                            transition={{ duration: 1 }}
+                            className="text-2xl font-medium tracking-tight text-gray-800 md:text-4xl"
+                        >
+                            The future is built on AI.
+                        </motion.h1>
+                        <motion.p
+                            initial={{ opacity: 0 }}
+                            animate={introPhase === "circle" && morphValue < 0.5 ? { opacity: 0.5 - morphValue } : { opacity: 0 }}
+                            transition={{ duration: 1, delay: 0.2 }}
+                            className="mt-4 text-xs font-bold tracking-[0.2em] text-gray-500"
+                        >
+                            SCROLL TO EXPLORE
+                        </motion.p>
+                    </div>
+
+                    {/* Arc Active Content (Fades in) */}
+                    <motion.div
+                        style={{ opacity: contentOpacity, y: contentY }}
+                        className="absolute top-[10%] z-10 flex flex-col items-center justify-center text-center pointer-events-none px-4"
                     >
-                        The future is built on AI.
-                    </motion.h1>
-                    <motion.p
-                        initial={{ opacity: 0 }}
-                        animate={introPhase === "circle" && morphValue < 0.5 ? { opacity: 0.5 - morphValue } : { opacity: 0 }}
-                        transition={{ duration: 1, delay: 0.2 }}
-                        className="mt-4 text-xs font-bold tracking-[0.2em] text-gray-500"
-                    >
-                        SCROLL TO EXPLORE
-                    </motion.p>
+                        <h2 className="text-3xl md:text-5xl font-semibold text-gray-900 tracking-tight mb-4">
+                            Explore Our Vision
+                        </h2>
+                        <p className="text-sm md:text-base text-gray-600 max-w-lg leading-relaxed">
+                            Discover a world where technology meets creativity. <br className="hidden md:block" />
+                            Scroll through our curated collection of innovations designed to shape the future.
+                        </p>
+                    </motion.div>
+
+                    {/* Main Container */}
+                    <div className="relative flex items-center justify-center w-full h-full">
+                        {IMAGES.slice(0, TOTAL_IMAGES).map((src, i) => {
+                            let target = { x: 0, y: 0, rotation: 0, scale: 1, opacity: 1 };
+
+                            // 1. Intro Phases (Scatter -> Line)
+                            if (introPhase === "scatter") {
+                                target = scatterPositions[i];
+                            } else if (introPhase === "line") {
+                                const lineSpacing = 70; // Adjusted for smaller images (60px width + 10px gap)
+                                const lineTotalWidth = TOTAL_IMAGES * lineSpacing;
+                                const lineX = i * lineSpacing - lineTotalWidth / 2;
+                                target = { x: lineX, y: 0, rotation: 0, scale: 1, opacity: 1 };
+                            } else {
+                                // 2. Circle Phase & Morph Logic
+
+                                // Responsive Calculations
+                                const isMobile = containerSize.width < 768;
+                                const minDimension = Math.min(containerSize.width, containerSize.height);
+
+                                // A. Calculate Circle Position
+                                const circleRadius = Math.min(minDimension * 0.35, 350);
+
+                                const circleAngle = (i / TOTAL_IMAGES) * 360;
+                                const circleRad = (circleAngle * Math.PI) / 180;
+                                const circlePos = {
+                                    x: Math.cos(circleRad) * circleRadius,
+                                    y: Math.sin(circleRad) * circleRadius,
+                                    rotation: circleAngle + 90,
+                                };
+
+                                // B. Calculate Bottom Arc Position
+                                // "Rainbow" Arch: Convex up. Center is highest point.
+
+                                // Radius:
+                                const baseRadius = Math.min(containerSize.width, containerSize.height * 1.5);
+                                const arcRadius = baseRadius * (isMobile ? 1.4 : 1.1);
+
+                                // Position:
+                                const arcApexY = containerSize.height * (isMobile ? 0.35 : 0.25);
+                                const arcCenterY = arcApexY + arcRadius;
+
+                                // Spread angle:
+                                const spreadAngle = isMobile ? 100 : 130;
+                                const startAngle = -90 - (spreadAngle / 2);
+                                const step = spreadAngle / (TOTAL_IMAGES - 1);
+
+                                // Apply Scroll Rotation (Shuffle) with Bounds
+                                // We want to clamp rotation so images don't disappear.
+                                // Map scroll range [600, 3000] to a limited rotation range.
+                                // Range: [-spreadAngle/2, spreadAngle/2] keeps them roughly in view.
+                                // We map 0 -> 1 (progress of scroll loop) to this range.
+
+                                // Note: rotateValue comes from smoothScrollRotate which maps [600, 3000] -> [0, 360]
+                                // We need to adjust that mapping in the hook above, OR adjust it here.
+                                // Better to adjust it here relative to the spread.
+
+                                // Let's interpret rotateValue (0 to 360) as a progress 0 to 1
+                                const scrollProgress = Math.min(Math.max(rotateValue / 360, 0), 1);
+
+                                // Calculate bounded rotation:
+                                // Move from 0 (centered) to -spreadAngle (all the way left) or similar.
+                                // Let's allow scrolling through the list.
+                                // Total sweep needed to see all items if we start at one end?
+                                // If we start centered, we can go +/- spreadAngle/2.
+
+                                // User wants to "stop on the last image".
+                                // Let's map scroll to: 0 -> -spreadAngle (shifts items left)
+                                const maxRotation = spreadAngle * 0.8; // Don't go all the way, keep last item visible
+                                const boundedRotation = -scrollProgress * maxRotation;
+
+                                const currentArcAngle = startAngle + (i * step) + boundedRotation;
+                                const arcRad = (currentArcAngle * Math.PI) / 180;
+
+                                const arcPos = {
+                                    x: Math.cos(arcRad) * arcRadius + parallaxValue,
+                                    y: Math.sin(arcRad) * arcRadius + arcCenterY,
+                                    rotation: currentArcAngle + 90,
+                                    scale: isMobile ? 1.4 : 1.8, // Increased scale for active state
+                                };
+
+                                // C. Interpolate (Morph)
+                                target = {
+                                    x: lerp(circlePos.x, arcPos.x, morphValue),
+                                    y: lerp(circlePos.y, arcPos.y, morphValue),
+                                    rotation: lerp(circlePos.rotation, arcPos.rotation, morphValue),
+                                    scale: lerp(1, arcPos.scale, morphValue),
+                                    opacity: 1,
+                                };
+                            }
+
+                            return (
+                                <FlipCard
+                                    key={i}
+                                    src={src}
+                                    index={i}
+                                    total={TOTAL_IMAGES}
+                                    phase={introPhase} // Pass intro phase for initial animations
+                                    target={target}
+                                />
+                            );
+                        })}
+                    </div>
                 </div>
-
-                {/* Arc Active Content (Fades in) */}
-                <motion.div
-                    style={{ opacity: contentOpacity, y: contentY }}
-                    className="absolute top-[10%] z-10 flex flex-col items-center justify-center text-center pointer-events-none px-4"
-                >
-                    <h2 className="text-3xl md:text-5xl font-semibold text-gray-900 tracking-tight mb-4">
-                        Explore Our Vision
-                    </h2>
-                    <p className="text-sm md:text-base text-gray-600 max-w-lg leading-relaxed">
-                        Discover a world where technology meets creativity. <br className="hidden md:block" />
-                        Scroll through our curated collection of innovations designed to shape the future.
-                    </p>
-                </motion.div>
-
-                {/* Main Container */}
-                <div className="relative flex items-center justify-center w-full h-full">
-                    {IMAGES.slice(0, TOTAL_IMAGES).map((src, i) => {
-                        let target = { x: 0, y: 0, rotation: 0, scale: 1, opacity: 1 };
-
-                        // 1. Intro Phases (Scatter -> Line)
-                        if (introPhase === "scatter") {
-                            target = scatterPositions[i];
-                        } else if (introPhase === "line") {
-                            const lineSpacing = 70; // Adjusted for smaller images (60px width + 10px gap)
-                            const lineTotalWidth = TOTAL_IMAGES * lineSpacing;
-                            const lineX = i * lineSpacing - lineTotalWidth / 2;
-                            target = { x: lineX, y: 0, rotation: 0, scale: 1, opacity: 1 };
-                        } else {
-                            // 2. Circle Phase & Morph Logic
-
-                            // Responsive Calculations
-                            const isMobile = containerSize.width < 768;
-                            const minDimension = Math.min(containerSize.width, containerSize.height);
-
-                            // A. Calculate Circle Position
-                            const circleRadius = Math.min(minDimension * 0.35, 350);
-
-                            const circleAngle = (i / TOTAL_IMAGES) * 360;
-                            const circleRad = (circleAngle * Math.PI) / 180;
-                            const circlePos = {
-                                x: Math.cos(circleRad) * circleRadius,
-                                y: Math.sin(circleRad) * circleRadius,
-                                rotation: circleAngle + 90,
-                            };
-
-                            // B. Calculate Bottom Arc Position
-                            // "Rainbow" Arch: Convex up. Center is highest point.
-
-                            // Radius:
-                            const baseRadius = Math.min(containerSize.width, containerSize.height * 1.5);
-                            const arcRadius = baseRadius * (isMobile ? 1.4 : 1.1);
-
-                            // Position:
-                            const arcApexY = containerSize.height * (isMobile ? 0.35 : 0.25);
-                            const arcCenterY = arcApexY + arcRadius;
-
-                            // Spread angle:
-                            const spreadAngle = isMobile ? 100 : 130;
-                            const startAngle = -90 - (spreadAngle / 2);
-                            const step = spreadAngle / (TOTAL_IMAGES - 1);
-
-                            // Apply Scroll Rotation (Shuffle) with Bounds
-                            // We want to clamp rotation so images don't disappear.
-                            // Map scroll range [600, 3000] to a limited rotation range.
-                            // Range: [-spreadAngle/2, spreadAngle/2] keeps them roughly in view.
-                            // We map 0 -> 1 (progress of scroll loop) to this range.
-
-                            // Note: rotateValue comes from smoothScrollRotate which maps [600, 3000] -> [0, 360]
-                            // We need to adjust that mapping in the hook above, OR adjust it here.
-                            // Better to adjust it here relative to the spread.
-
-                            // Let's interpret rotateValue (0 to 360) as a progress 0 to 1
-                            const scrollProgress = Math.min(Math.max(rotateValue / 360, 0), 1);
-
-                            // Calculate bounded rotation:
-                            // Move from 0 (centered) to -spreadAngle (all the way left) or similar.
-                            // Let's allow scrolling through the list.
-                            // Total sweep needed to see all items if we start at one end?
-                            // If we start centered, we can go +/- spreadAngle/2.
-
-                            // User wants to "stop on the last image".
-                            // Let's map scroll to: 0 -> -spreadAngle (shifts items left)
-                            const maxRotation = spreadAngle * 0.8; // Don't go all the way, keep last item visible
-                            const boundedRotation = -scrollProgress * maxRotation;
-
-                            const currentArcAngle = startAngle + (i * step) + boundedRotation;
-                            const arcRad = (currentArcAngle * Math.PI) / 180;
-
-                            const arcPos = {
-                                x: Math.cos(arcRad) * arcRadius + parallaxValue,
-                                y: Math.sin(arcRad) * arcRadius + arcCenterY,
-                                rotation: currentArcAngle + 90,
-                                scale: isMobile ? 1.4 : 1.8, // Increased scale for active state
-                            };
-
-                            // C. Interpolate (Morph)
-                            target = {
-                                x: lerp(circlePos.x, arcPos.x, morphValue),
-                                y: lerp(circlePos.y, arcPos.y, morphValue),
-                                rotation: lerp(circlePos.rotation, arcPos.rotation, morphValue),
-                                scale: lerp(1, arcPos.scale, morphValue),
-                                opacity: 1,
-                            };
-                        }
-
-                        return (
-                            <FlipCard
-                                key={i}
-                                src={src}
-                                index={i}
-                                total={TOTAL_IMAGES}
-                                phase={introPhase} // Pass intro phase for initial animations
-                                target={target}
-                            />
-                        );
-                    })}
-                </div>
-            </div>
             </div>
         </div>
     );
