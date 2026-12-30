@@ -23,6 +23,8 @@ import { ProjectShowcase } from "@/components/project-showcase";
 import ProjectGrid from "@/myComponents/ProjectGrid";
 import FloatingMenu from "@/myComponents/FloatingMenu";
 import MyGallery from "@/myComponents/MyGallery";
+import { Component } from "@/components/parallax-scroll-feature-section";
+import MyMorph from "@/components/MyMorph";
 
 
 
@@ -82,13 +84,16 @@ export default function DemoOne() {
   }
 
   return (
-    <div id="FirstSection" className="overflow-hidden">
-      <FlowArtDefaultDemo />
+    <div id="FirstSection" className="overflow-x-clip">
+
+      {/* <FlowArtDefaultDemo /> */}
       {/* <FloatingMenu /> */}
       {/* <Work /> */}
       {/* <ProjectGrid /> */}
+      <MyMorph />
 
-      <MyGallery />
+
+
       <Work />
       <Knowladge />
 
@@ -111,6 +116,7 @@ export default function DemoOne() {
         <Parallax />
       </section>
       <RadialOrbitalTimelineDemo />
+      <MyGallery />
 
       <Connect />
 
