@@ -5,6 +5,7 @@ import { motion, useScroll, useTransform } from 'framer-motion'
 import { ArrowDown } from "lucide-react"
 import { cn } from "@/lib/utils";
 import { useState } from "react";
+import StackTower from "./StackTower";
 
 export const Component = () => {
     // Array of section data
@@ -61,6 +62,9 @@ export const Component = () => {
                 <h1 className='text-4xl md:text-6xl font-black max-w-2xl text-center text-orange-600'>ABOUT MYSELF</h1>
                 <p className='mt-20 flex items-center gap-1.5 text-sm'>SCROLL <ArrowDown size={15} /></p>
             </div>
+
+
+
             {/* <ScrollSection /> */}
             <div className="flex flex-col md:px-0 px-10">
                 {sections.map((section, index) => (
