@@ -86,9 +86,9 @@ export default function DemoOne() {
 
   return (
     <div id="FirstSection" className="overflow-x-clip">
-      <StackTower />
+      {/* <StackTower /> */}
 
-      {/* <FlowArtDefaultDemo /> */}
+      <FlowArtDefaultDemo />
       {/* <FloatingMenu /> */}
       {/* <Work /> */}
       {/* <ProjectGrid /> */}

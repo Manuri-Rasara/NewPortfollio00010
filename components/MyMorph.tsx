@@ -1,7 +1,21 @@
 "use client";
 
 import React, { useState, useEffect, useMemo, useRef } from "react";
-import { motion, useTransform, useSpring, useMotionValue, useScroll } from "framer-motion";
+import { createPortal } from "react-dom";
+import { motion, AnimatePresence, useTransform, useSpring, useMotionValue, useScroll } from "framer-motion";
+import { X } from "lucide-react";
+import { Pagination } from "@/components/ui/pagination";
+
+
+const prev = {
+    title: "Home",
+    href: "/#work",
+};
+
+const next = {
+    title: "Next Work",
+    href: "/mosqguard",
+};
 
 // --- Utility ---
 // function cn(...inputs: ClassValue[]) {
@@ -17,11 +31,12 @@ interface FlipCardProps {
     total: number;
     phase: AnimationPhase;
     target: { x: number; y: number; rotation: number; scale: number; opacity: number };
+    onSelect: () => void;
 }
 
 // --- FlipCard Component ---
-const IMG_WIDTH = 60;  // Reduced from 100
-const IMG_HEIGHT = 85; // Reduced from 140
+const IMG_WIDTH = 120;  // Reduced from 100
+const IMG_HEIGHT = 145; // Reduced from 140
 
 function FlipCard({
     src,
@@ -29,9 +44,11 @@ function FlipCard({
     total,
     phase,
     target,
+    onSelect,
 }: FlipCardProps) {
     return (
         <motion.div
+            onClick={onSelect}
             // Smoothly animate to the coordinates defined by the parent
             animate={{
                 x: target.x,
@@ -81,8 +98,8 @@ function FlipCard({
                     style={{ backfaceVisibility: "hidden", transform: "rotateY(180deg)" }}
                 >
                     <div className="text-center">
-                        <p className="text-[8px] font-bold text-blue-400 uppercase tracking-widest mb-1">View</p>
-                        <p className="text-xs font-medium text-white">Details</p>
+                        <p className="text-[8px] font-bold text-blue-400 uppercase tracking-widest mb-1">Click me</p>
+
                     </div>
                 </div>
             </motion.div>
@@ -91,40 +108,57 @@ function FlipCard({
 }
 
 // --- Main Hero Component ---
-const TOTAL_IMAGES = 20;
+const TOTAL_IMAGES = 14;
 
 // Unsplash Images
 const IMAGES = [
-    "https://cdn.21st.dev/assets/mirror/4d/4d1bff4ea8b9f400dff7ae405f92e15bd39ec76e9285c7d96017e64ba1de3ae1.jpg",
-    "https://cdn.21st.dev/assets/mirror/ee/ee36e332fe99d7611c43b90511db08a4f84e4545caa78e7b52e9ccffe273864b.jpg",
-    "https://cdn.21st.dev/assets/mirror/dd/dddeaa4e6132c65bf7ff99d197f792a30937b5cbfe97a2b1ee54a793684df52e.jpg",
-    "https://cdn.21st.dev/assets/mirror/48/487977107b5011b5e1c25289f6e4393ef555e1a92daee554788e9363b233ca14.jpg",
-    "https://cdn.21st.dev/assets/mirror/a1/a12509688be6c9d3b2cb26d2ea1cfce48b8a8dbf2653e17be8a3fc31bd69f162.jpg",
-    "https://cdn.21st.dev/assets/mirror/05/051f9e565b5b0b221384d9c27a0760febc3fb48d190c046adfda579f3614c958.jpg",
-    "https://cdn.21st.dev/assets/mirror/87/87d4f60a4465d19d14b8acefa46275df4ccd767ccea6d7f234ea5bad99cfec56.jpg",
-    "https://cdn.21st.dev/assets/mirror/06/0610989e0675a12c02d35aa5464e2644bf77913214b748b73a894808d2d79877.jpg",
-    "https://cdn.21st.dev/assets/mirror/fe/fe90b90751e671a9526134c4743e2fcbf6c1a24991aba273ad7418c88fc9c701.jpg",
-    "https://cdn.21st.dev/assets/mirror/2e/2e0452c1994fcc2130a1b8ef68e34b5ea52d1b35b80dde09b99349ad1de54598.jpg",
-    "https://cdn.21st.dev/assets/mirror/84/847dc523558808119dc4bbb5218ff862ae5f5b455f33e9a0304f2f5a4b2f0f2c.jpg",
-    "https://cdn.21st.dev/assets/mirror/2f/2f128763d177d6bdda3de9f0a766693406034977082bdb542138b7b74af9697b.jpg",
-    "https://cdn.21st.dev/assets/mirror/30/30f8223f1d1ecc24fc8b7a9995b8ee98449b1e9fc300c14fbccec01b6a83a0ae.jpg",
-    "https://cdn.21st.dev/assets/mirror/b4/b4df0e3e425ffce3b4f62fd7bc717e4dc90b94455f4d65d64fc07fe9721b0519.jpg",
-    "https://cdn.21st.dev/assets/mirror/90/90c625659f072e4a701c2e37fa4ca46f25c7ca8689d723e7802fe84cf17874e9.jpg",
-    "https://cdn.21st.dev/assets/mirror/6a/6aa0befc69cc3db8f3f3558d4b5e1216a5b64ceae1b86f51acf1c3f1432a8cf7.jpg",
-    "https://cdn.21st.dev/assets/mirror/dc/dc126cfd753dc217945d0ea2f915e539dfe4ffb5fdea02245d0f576b25a9c4dd.jpg",
-    "https://cdn.21st.dev/assets/mirror/ab/ab5f167fcb763aee7c3247fb8af97875998a7f519a6119da7dadd9cf73ae1a2c.jpg",
-    "https://cdn.21st.dev/assets/mirror/57/57d6e450f7068e5f3be04907dcc0815343e67df1dc82f2da0ff1c859afc1f700.jpg",
-    "https://cdn.21st.dev/assets/mirror/e4/e491359016d1494074e287dfbb55be068cffc0110017ae2257a5d4cdec193a47.jpg",
+    "/Assets/LogoProject/Ceylon-01.png",
+    "/Assets/LogoProject/Ceylon-07.png",
+    "/Assets/LogoProject/Ceylon-03.png",
+    "/Assets/LogoProject/Ceylon-04.png",
+    "/Assets/LogoProject/Ceylon-05.png",
+    "/Assets/LogoProject/Ceylon-06.png",
+    "/Assets/LogoProject/Ceylon-02.png",
+    "/Assets/LogoProject/islandToast-01.png",
+    "/Assets/LogoProject/islandToast-02.png",
+    "/Assets/LogoProject/islandToast-03.png",
+    "/Assets/LogoProject/islandToast-04.png",
+    "/Assets/LogoProject/islandToast-05.png",
+    "/Assets/LogoProject/islandToast-06.png",
+    "/Assets/LogoProject/islandToast-07.png",
+
 ];
 
 // Helper for linear interpolation
 const lerp = (start: number, end: number, t: number) => start * (1 - t) + end * t;
 
 export default function MyMorph() {
+
+
     const [introPhase, setIntroPhase] = useState<AnimationPhase>("scatter");
     const [containerSize, setContainerSize] = useState({ width: 0, height: 0 });
+    const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+    const [mounted, setMounted] = useState(false);
     const wrapperRef = useRef<HTMLDivElement>(null);
     const containerRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        setMounted(true);
+    }, []);
+
+    useEffect(() => {
+        if (selectedIndex === null) return;
+        const onKeyDown = (e: KeyboardEvent) => {
+            if (e.key === "Escape") setSelectedIndex(null);
+        };
+        const prevOverflow = document.body.style.overflow;
+        document.body.style.overflow = "hidden";
+        window.addEventListener("keydown", onKeyDown);
+        return () => {
+            document.body.style.overflow = prevOverflow;
+            window.removeEventListener("keydown", onKeyDown);
+        };
+    }, [selectedIndex]);
 
     // --- Container Size ---
     useEffect(() => {
@@ -228,7 +262,12 @@ export default function MyMorph() {
     const contentY = useTransform(smoothMorph, [0.8, 1], [20, 0]);
 
     return (
-        <div ref={wrapperRef} className="relative w-full h-[350vh]">
+        <div ref={wrapperRef} className="relative w-full h-[350vh] bg-[#FAFAFA]">
+            <div className="sticky top-0  mx-10 my-3 bg-[#FAFAFA]">
+                <Pagination next={next} previous={prev} />
+
+            </div>
+
             <div ref={containerRef} className="sticky top-0 w-full h-screen bg-[#FAFAFA] overflow-hidden">
                 {/* Container */}
                 <div className="flex h-full w-full flex-col items-center justify-center perspective-1000">
@@ -241,7 +280,7 @@ export default function MyMorph() {
                             transition={{ duration: 1 }}
                             className="text-2xl font-medium tracking-tight text-gray-800 md:text-4xl"
                         >
-                            The future is built on AI.
+                            Marks I've Made
                         </motion.h1>
                         <motion.p
                             initial={{ opacity: 0 }}
@@ -259,11 +298,10 @@ export default function MyMorph() {
                         className="absolute top-[10%] z-10 flex flex-col items-center justify-center text-center pointer-events-none px-4"
                     >
                         <h2 className="text-3xl md:text-5xl font-semibold text-gray-900 tracking-tight mb-4">
-                            Explore Our Vision
+                            Logo I've Made
                         </h2>
                         <p className="text-sm md:text-base text-gray-600 max-w-lg leading-relaxed">
-                            Discover a world where technology meets creativity. <br className="hidden md:block" />
-                            Scroll through our curated collection of innovations designed to shape the future.
+                            A showcase of creative marks and visual identities I've designed, each born from an idea and shaped through imagination, thoughtful design, and attention to detail.
                         </p>
                     </motion.div>
 
@@ -366,12 +404,50 @@ export default function MyMorph() {
                                     total={TOTAL_IMAGES}
                                     phase={introPhase} // Pass intro phase for initial animations
                                     target={target}
+                                    onSelect={() => setSelectedIndex(i)}
                                 />
                             );
                         })}
                     </div>
                 </div>
             </div>
+
+            {mounted &&
+                createPortal(
+                    <AnimatePresence>
+                        {selectedIndex !== null && (
+                            <motion.div
+                                initial={{ opacity: 0 }}
+                                animate={{ opacity: 1 }}
+                                exit={{ opacity: 0 }}
+                                onClick={() => setSelectedIndex(null)}
+                                className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+                            >
+                                <button
+                                    type="button"
+                                    onClick={() => setSelectedIndex(null)}
+                                    aria-label="Close preview"
+                                    className="absolute right-6 top-6 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 cursor-pointer"
+                                >
+                                    <X className="h-5 w-5" />
+                                </button>
+
+                                <motion.img
+                                    key={selectedIndex}
+                                    src={IMAGES[selectedIndex]}
+                                    alt={`hero-${selectedIndex}`}
+                                    initial={{ scale: 0.9, opacity: 0 }}
+                                    animate={{ scale: 1, opacity: 1 }}
+                                    exit={{ scale: 0.9, opacity: 0 }}
+                                    transition={{ type: "spring", stiffness: 260, damping: 24 }}
+                                    onClick={(e) => e.stopPropagation()}
+                                    className="max-h-[85vh] max-w-[90vw] rounded-2xl object-contain shadow-2xl"
+                                />
+                            </motion.div>
+                        )}
+                    </AnimatePresence>,
+                    document.body
+                )}
         </div>
     );
 }

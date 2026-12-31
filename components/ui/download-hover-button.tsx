@@ -2,34 +2,35 @@
 
 import * as React from "react"
 import { motion } from "framer-motion"
+import { ArrowBigDown, ArrowBigLeft, ArrowDown } from "lucide-react"
 
 export default function AnimatedDownloadButton() {
   const [isHovered, setIsHovered] = React.useState(false)
 
   return (
-    <a 
-      href="/Assets/CV/Manuri_Hewage_Resume.pdf" 
+    <a
+      href="/Assets/CV/Manuri_Hewage_Resume.pdf"
       download
       className="absolute center "
     >
       <motion.div
-        initial={{ width: 64, height: 64 }}
+        initial={{ width: 200, height: 64 }}
         whileHover={{ width: 220 }}
         onHoverStart={() => setIsHovered(true)}
         onHoverEnd={() => setIsHovered(false)}
         transition={{ duration: 0.3 }}
-        className="bg-black flex items-center justify-center overflow-hidden relative"
+        className="bg-[#1A3DE8] flex items-center justify-center overflow-hidden relative"
         style={{ borderRadius: 32 }}
       >
         <motion.div
           className="absolute"
-          animate={{ 
+          animate={{
             opacity: isHovered ? 0 : 1,
-            scale: isHovered ? 0.8 : 1
+            scale: isHovered ? 0.5 : 1
           }}
           transition={{ duration: 0.2 }}
         >
-          <span className="text-white text-2xl">↓</span>
+          <span className="text-white text-l font-bold">Download CV</span>
         </motion.div>
 
         <motion.div
@@ -39,7 +40,7 @@ export default function AnimatedDownloadButton() {
           transition={{ duration: 0.2, delay: isHovered ? 0.1 : 0 }}
         >
           <span className="text-white text-lg font-bold whitespace-nowrap">
-            Download Resume
+            <ArrowDown />
           </span>
         </motion.div>
       </motion.div>
