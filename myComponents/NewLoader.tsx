@@ -241,8 +241,7 @@ export default function NewLoader({
     const onCompleteRef = useRef(onComplete);
     const audioCtxRef = useRef<AudioContext | null>(null);
 
-    const [started, setStarted] = useState(false);
-    const [checkedAutoplay, setCheckedAutoplay] = useState(false);
+    const [started] = useState(true);
     const [done, setDone] = useState(false);
 
     const maskId = `iris-mask-${useId().replace(/:/g, "")}`;
@@ -251,87 +250,79 @@ export default function NewLoader({
         onCompleteRef.current = onComplete;
     }, [onComplete]);
 
+    // Create or reuse AudioContext
     const getOrCreateAudioCtx = useCallback(() => {
-        if (audioCtxRef.current && audioCtxRef.current.state !== "closed") {
+        if (
+            audioCtxRef.current &&
+            audioCtxRef.current.state !== "closed"
+        ) {
             return audioCtxRef.current;
         }
+
         const AudioCtx =
             window.AudioContext || window.webkitAudioContext;
+
         if (!AudioCtx) return null;
+
         const ctx = new AudioCtx();
         audioCtxRef.current = ctx;
+
         return ctx;
     }, []);
 
-    // Try auto-starting with sound if the browser already allows autoplay;
-    // otherwise wait for a single tap/click/key anywhere to unlock audio cleanly.
+    // Automatic audio autoplay + natural interaction audio unlock
     useEffect(() => {
-        let cancelled = false;
         const ctx = getOrCreateAudioCtx();
 
-        if (!ctx) {
-            setCheckedAutoplay(true);
-            setStarted(true);
-            return;
-        }
+        if (!ctx) return;
 
-        const tryAutoplay = async () => {
-            try {
-                if (ctx.state === "suspended") {
-                    // Timeout quickly in browsers that leave resume() pending until gesture
-                    await Promise.race([
-                        ctx.resume(),
-                        new Promise((resolve) => setTimeout(resolve, 120)),
-                    ]);
-                }
-            } catch {
-                // Autoplay blocked — wait for user gesture
-            }
-
-            if (cancelled) return;
-            setCheckedAutoplay(true);
-            if (ctx.state === "running") {
-                setStarted(true);
+        const unlockAudio = () => {
+            if (ctx.state === "suspended") {
+                ctx.resume().catch(() => {
+                    // Browser may still block audio.
+                });
             }
         };
 
-        tryAutoplay();
+        // Try autoplay immediately
+        unlockAudio();
+
+        // Unlock audio on first natural user interaction
+        const events = [
+            "pointerdown",
+            "keydown",
+            "touchstart",
+        ] as const;
+
+        const handleInteraction = () => {
+            unlockAudio();
+        };
+
+        events.forEach((event) => {
+            window.addEventListener(
+                event,
+                handleInteraction,
+                { passive: true }
+            );
+        });
 
         return () => {
-            cancelled = true;
+            events.forEach((event) => {
+                window.removeEventListener(
+                    event,
+                    handleInteraction
+                );
+            });
+
             if (ctx.state !== "closed") {
                 ctx.close().catch(() => { });
             }
-            audioCtxRef.current = null;
+
+            if (audioCtxRef.current === ctx) {
+                audioCtxRef.current = null;
+            }
         };
     }, [getOrCreateAudioCtx]);
-
-    // Unlock audio synchronously inside user gesture, then start greetings (note 0 plays cleanly)
-    const handleEnter = useCallback(async () => {
-        if (started) return;
-        const ctx = getOrCreateAudioCtx();
-        if (ctx && ctx.state === "suspended") {
-            try {
-                await ctx.resume();
-            } catch {
-                // Start loader visually even if audio device is unavailable
-            }
-        }
-        setStarted(true);
-    }, [started, getOrCreateAudioCtx]);
-
-    // Allow Enter or Space key to start as well
-    useEffect(() => {
-        if (started) return;
-        const onKeyDown = (e: KeyboardEvent) => {
-            if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                handleEnter();
-            }
-        };
-        window.addEventListener("keydown", onKeyDown);
-        return () => window.removeEventListener("keydown", onKeyDown);
-    }, [started, handleEnter]);
 
     // Play greeting notes
     const handleStep = useCallback((index: number) => {
@@ -427,7 +418,7 @@ export default function NewLoader({
             pointerEvents: "none",
         });
 
-        // Play reveal chord
+        // Play reveal chord when audio is available
         tl.call(() => {
             const ctx = audioCtxRef.current;
 
@@ -519,11 +510,10 @@ export default function NewLoader({
     return (
         <div
             ref={overlayRef}
-            onClick={!started ? handleEnter : undefined}
             className={
                 fullPage
-                    ? `fixed inset-0 z-9999 flex items-center justify-center${!started ? " cursor-pointer" : ""}`
-                    : `absolute inset-0 z-20 flex items-center justify-center${!started ? " cursor-pointer" : ""}`
+                    ? "fixed inset-0 z-9999 flex items-center justify-center"
+                    : "absolute inset-0 z-20 flex items-center justify-center"
             }
         >
             {/* Background and iris mask */}
@@ -555,7 +545,7 @@ export default function NewLoader({
                 <rect
                     width="100%"
                     height="100%"
-                    fill="#000933ff"
+                    fill="#1A3DE8"
                     mask={`url(#${maskId})`}
                 />
 
@@ -571,40 +561,18 @@ export default function NewLoader({
                 />
             </svg>
 
-            {/* Greetings (or minimal tap-to-enter if browser blocked autoplay) */}
+            {/* Automatically animated greetings */}
             <div
                 ref={textWrapRef}
                 className="relative z-10 text-center"
             >
-                {started ? (
-                    <DynamicText
-                        onComplete={handleComplete}
-                        onStep={handleStep}
-                        greetingList={greetings}
-                        intervalMs={intervalMs}
-                        started={true}
-                    />
-                ) : checkedAutoplay ? (
-                    <motion.button
-                        type="button"
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            handleEnter();
-                        }}
-                        initial={{ opacity: 0, scale: 0.94 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        transition={{ duration: 0.4, ease: "easeOut" }}
-                        className="flex flex-col items-center gap-4 text-white cursor-pointer focus:outline-none"
-                    >
-                        <span
-                            className="h-3 w-3 rounded-full bg-white animate-pulse"
-                            aria-hidden="true"
-                        />
-                        <span className="text-xs font-medium tracking-[0.35em] uppercase text-white/80">
-                            Tap to Enter
-                        </span>
-                    </motion.button>
-                ) : null}
+                <DynamicText
+                    onComplete={handleComplete}
+                    onStep={handleStep}
+                    greetingList={greetings}
+                    intervalMs={intervalMs}
+                    started={started}
+                />
             </div>
         </div>
     );
