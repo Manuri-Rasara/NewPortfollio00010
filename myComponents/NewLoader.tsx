@@ -337,6 +337,39 @@ export default function NewLoader({
         playTone(ctx, freq * 2, 0.18, 0.055, "triangle", 0.01);
     }, []);
 
+    // Lock page scroll while full-page loader is active
+    useEffect(() => {
+        if (!fullPage || done) return;
+
+        const html = document.documentElement;
+        const body = document.body;
+        const prevHtmlOverflow = html.style.overflow;
+        const prevBodyOverflow = body.style.overflow;
+        const prevHtmlOverscroll = html.style.overscrollBehavior;
+        const prevBodyOverscroll = body.style.overscrollBehavior;
+
+        html.style.overflow = "hidden";
+        body.style.overflow = "hidden";
+        html.style.overscrollBehavior = "none";
+        body.style.overscrollBehavior = "none";
+
+        const preventScroll = (e: Event) => {
+            e.preventDefault();
+        };
+
+        window.addEventListener("wheel", preventScroll, { passive: false });
+        window.addEventListener("touchmove", preventScroll, { passive: false });
+
+        return () => {
+            html.style.overflow = prevHtmlOverflow;
+            body.style.overflow = prevBodyOverflow;
+            html.style.overscrollBehavior = prevHtmlOverscroll;
+            body.style.overscrollBehavior = prevBodyOverscroll;
+            window.removeEventListener("wheel", preventScroll);
+            window.removeEventListener("touchmove", preventScroll);
+        };
+    }, [fullPage, done]);
+
     // Initial page setup
     useEffect(() => {
         const overlay = overlayRef.current;
@@ -512,23 +545,29 @@ export default function NewLoader({
             ref={overlayRef}
             className={
                 fullPage
-                    ? "fixed inset-0 z-9999 flex items-center justify-center"
-                    : "absolute inset-0 z-20 flex items-center justify-center"
+                    ? "fixed inset-0 z-[11000] flex h-[100lvh] w-full items-center justify-center overflow-hidden touch-none overscroll-none"
+                    : "absolute inset-0 z-20 flex items-center justify-center overflow-hidden"
             }
         >
             {/* Background and iris mask */}
             <svg
-                className="pointer-events-none absolute inset-0 h-full w-full"
+                className="pointer-events-none absolute -inset-[2px] h-[calc(100%+4px)] w-[calc(100%+4px)]"
                 aria-hidden="true"
             >
                 <defs>
                     <mask
                         id={maskId}
                         maskUnits="userSpaceOnUse"
+                        x="-10%"
+                        y="-10%"
+                        width="120%"
+                        height="120%"
                     >
                         <rect
-                            width="100%"
-                            height="100%"
+                            x="-10%"
+                            y="-10%"
+                            width="120%"
+                            height="120%"
                             fill="white"
                         />
 
@@ -543,8 +582,10 @@ export default function NewLoader({
                 </defs>
 
                 <rect
-                    width="100%"
-                    height="100%"
+                    x="-10%"
+                    y="-10%"
+                    width="120%"
+                    height="120%"
                     fill="#1A3DE8"
                     mask={`url(#${maskId})`}
                 />
