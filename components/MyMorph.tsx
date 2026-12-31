@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence, useTransform, useSpring, useMotionValue, useScroll } from "framer-motion";
-import { X } from "lucide-react";
+import { X, ChevronLeft, ChevronRight } from "lucide-react";
 import { Pagination } from "@/components/ui/pagination";
 
 
@@ -276,17 +276,41 @@ export default function MyMorph() {
     const [morphValue, setMorphValue] = useState(0);
     const [rotateValue, setRotateValue] = useState(0);
     const [parallaxValue, setParallaxValue] = useState(0);
+    const [scrollPct, setScrollPct] = useState(0);
 
     useEffect(() => {
         const unsubscribeMorph = smoothMorph.on("change", setMorphValue);
         const unsubscribeRotate = smoothScrollRotate.on("change", setRotateValue);
         const unsubscribeParallax = smoothMouseX.on("change", setParallaxValue);
+        const unsubscribeProgress = scrollYProgress.on("change", (v) => {
+            setScrollPct(Math.round(Math.min(Math.max(v, 0), 1) * 100));
+        });
         return () => {
             unsubscribeMorph();
             unsubscribeRotate();
             unsubscribeParallax();
+            unsubscribeProgress();
         };
-    }, [smoothMorph, smoothScrollRotate, smoothMouseX]);
+    }, [smoothMorph, smoothScrollRotate, smoothMouseX, scrollYProgress]);
+
+    const scrollToProgress = (progress: number, behavior: ScrollBehavior = "auto") => {
+        const wrapper = wrapperRef.current;
+        const container = containerRef.current;
+        if (!wrapper || !container) return;
+        const clamped = Math.min(Math.max(progress, 0), 1);
+        const rect = wrapper.getBoundingClientRect();
+        const wrapperTop = rect.top + window.scrollY;
+        const scrollable = Math.max(wrapper.offsetHeight - container.offsetHeight, 1);
+        window.scrollTo({
+            top: wrapperTop + clamped * scrollable,
+            behavior,
+        });
+    };
+
+    const stepProgress = (delta: number) => {
+        const current = scrollYProgress.get();
+        scrollToProgress(current + delta, "smooth");
+    };
 
     // --- Content Opacity ---
     // Fade in content when arc is formed (morphValue > 0.8)
@@ -439,6 +463,40 @@ export default function MyMorph() {
                             );
                         })}
                     </div>
+                </div>
+
+                {/* Mobile-only Scroll Controller */}
+                <div className="absolute bottom-6 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2.5 rounded-full bg-gray-900/85 px-3 py-2 text-white shadow-xl backdrop-blur-md md:hidden">
+                    <button
+                        type="button"
+                        onClick={() => stepProgress(-0.15)}
+                        disabled={scrollPct <= 0}
+                        aria-label="Scroll backward"
+                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/10 transition active:scale-95 disabled:opacity-35 cursor-pointer"
+                    >
+                        <ChevronLeft className="h-4 w-4" />
+                    </button>
+
+                    <input
+                        type="range"
+                        min={0}
+                        max={100}
+                        value={scrollPct}
+                        aria-label="Scroll progress"
+                        onChange={(e) => scrollToProgress(Number(e.target.value) / 100)}
+                        style={{ touchAction: "none" }}
+                        className="h-1.5 w-36 cursor-pointer appearance-none rounded-full bg-white/25 accent-white"
+                    />
+
+                    <button
+                        type="button"
+                        onClick={() => stepProgress(0.15)}
+                        disabled={scrollPct >= 100}
+                        aria-label="Scroll forward"
+                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/10 transition active:scale-95 disabled:opacity-35 cursor-pointer"
+                    >
+                        <ChevronRight className="h-4 w-4" />
+                    </button>
                 </div>
             </div>
 
