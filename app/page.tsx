@@ -13,7 +13,7 @@ import Connect from "@/myComponents/Connect";
 import { ResumeDownload } from "@/myComponents/ResumeDownload";
 import { RadialOrbitalTimelineDemo } from "@/myComponents/ParallexContentBlocks";
 
-import Preloader from "@/components/preloader";
+import Preloader from "../myComponents/NewLoader";
 
 import CookieConsent from "react-cookie-consent";
 
@@ -79,13 +79,10 @@ export default function DemoOne() {
     });
   }, []);
 
-  // IMPORTANT: Don't render page until preloader finishes
-  if (showPreloader) {
-    return <Preloader onComplete={handleComplete} />;
-  }
-
   return (
-    <div id="FirstSection" className="overflow-x-clip">
+    <>
+      {showPreloader && <Preloader onComplete={handleComplete} />}
+      <div id="FirstSection" className="overflow-x-clip">
       {/* <StackTower /> */}
 
       <FlowArtDefaultDemo />
@@ -179,6 +176,7 @@ export default function DemoOne() {
           </p>
         </div>
       </CookieConsent>
-    </div>
+      </div>
+    </>
   );
 }
