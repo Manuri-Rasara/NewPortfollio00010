@@ -70,6 +70,7 @@ function FlipCard({
                 height: IMG_HEIGHT,
                 transformStyle: "preserve-3d", // Essential for the 3D hover effect
                 perspective: "1000px",
+                touchAction: "pan-y",
             }}
             className="cursor-pointer group"
         >
@@ -218,8 +219,39 @@ export default function MyMorph() {
             // Move +/- 100px
             mouseX.set(normalizedX * 100);
         };
+
+        // Passive horizontal touch-pan support (never blocks vertical phone scroll)
+        let touchStartX = 0;
+        let touchStartY = 0;
+        let isHorizontalSwipe = false;
+
+        const handleTouchStart = (e: TouchEvent) => {
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+            isHorizontalSwipe = false;
+        };
+
+        const handleTouchMove = (e: TouchEvent) => {
+            const dx = e.touches[0].clientX - touchStartX;
+            const dy = e.touches[0].clientY - touchStartY;
+            if (!isHorizontalSwipe && Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 8) {
+                isHorizontalSwipe = true;
+            }
+            if (isHorizontalSwipe) {
+                const rect = container.getBoundingClientRect();
+                const normalizedX = Math.max(-1, Math.min(1, (dx / rect.width) * 2));
+                mouseX.set(normalizedX * 150);
+            }
+        };
+
         container.addEventListener("mousemove", handleMouseMove);
-        return () => container.removeEventListener("mousemove", handleMouseMove);
+        container.addEventListener("touchstart", handleTouchStart, { passive: true });
+        container.addEventListener("touchmove", handleTouchMove, { passive: true });
+        return () => {
+            container.removeEventListener("mousemove", handleMouseMove);
+            container.removeEventListener("touchstart", handleTouchStart);
+            container.removeEventListener("touchmove", handleTouchMove);
+        };
     }, [mouseX]);
 
     // --- Intro Sequence ---
@@ -262,13 +294,11 @@ export default function MyMorph() {
     const contentY = useTransform(smoothMorph, [0.8, 1], [20, 0]);
 
     return (
-        <div ref={wrapperRef} className="relative w-full h-[350vh] bg-[#FAFAFA]">
-            <div className="sticky top-0  mx-10 my-3 bg-[#FAFAFA]">
-                <Pagination next={next} previous={prev} />
-
-            </div>
-
-            <div ref={containerRef} className="sticky top-0 w-full h-screen bg-[#FAFAFA] overflow-hidden">
+        <div ref={wrapperRef} className="relative w-full h-[350svh] shrink-0 bg-[#FAFAFA] touch-pan-y">
+            <div ref={containerRef} className="sticky top-0 w-full h-[100svh] bg-[#FAFAFA] overflow-hidden touch-pan-y">
+                <div className="absolute top-0 left-0 right-0 z-20 px-4 sm:px-10 py-3">
+                    <Pagination next={next} previous={prev} />
+                </div>
                 {/* Container */}
                 <div className="flex h-full w-full flex-col items-center justify-center perspective-1000">
 
@@ -295,7 +325,7 @@ export default function MyMorph() {
                     {/* Arc Active Content (Fades in) */}
                     <motion.div
                         style={{ opacity: contentOpacity, y: contentY }}
-                        className="absolute top-[10%] z-10 flex flex-col items-center justify-center text-center pointer-events-none px-4"
+                        className="absolute top-[14%] sm:top-[10%] z-10 flex flex-col items-center justify-center text-center pointer-events-none px-4"
                     >
                         <h2 className="text-3xl md:text-5xl font-semibold text-gray-900 tracking-tight mb-4">
                             Logo I've Made
